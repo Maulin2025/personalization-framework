@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supertails | Interactive Personalization Framework</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Neutrals -->
+    <!-- Application Structure Plan: A thematic, single-page dashboard designed for intuitive exploration. The structure flows from the abstract concept (Blended Score Engine) to a concrete example (Customer Case Study), then to practical application (Channel Mockups), and finally to the strategic timeline (Roadmap). This top-down approach was chosen to build user understanding progressively, making a complex strategy tangible and easy to grasp. Interactive elements like sliders and charts are central to this goal. -->
+    <!-- Visualization & Content Choices: 1. Blended Score Engine: Goal=Explain Formula -> Viz=Interactive Sliders -> Interaction=Real-time score update -> Justification=Turns a static formula into an exploratory tool. Method=Vanilla JS. 2. Customer Case Study: Goal=Demonstrate Application -> Viz=Bar Chart & Table -> Interaction=Hover for details -> Justification=Visually compares priorities and provides detailed data. Method=Chart.js (Canvas). 3. Channel Application: Goal=Show Practical Output -> Viz=Visual Mockups -> Interaction=Tabs -> Justification=Concretizes abstract concepts in a space-efficient manner. Method=HTML/CSS/JS. 4. Roadmap: Goal=Present Timeline -> Viz=Horizontal Timeline -> Interaction=Static display -> Justification=More intuitive than text. Method=HTML/CSS. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF5;
+            color: #36454F;
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #A0522D;
+            border-bottom-color: #A0522D;
+        }
+        .card {
+            background-color: #FFFFFF;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.1);
+        }
+        .priority-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+        .priority-top { background-color: #8FBC8F; color: #FFFFFF; }
+        .priority-second { background-color: #F0E68C; color: #36454F; }
+        .priority-last { background-color: #E9967A; color: #FFFFFF; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        @media (min-width: 768px) { .chart-container { height: 500px; } }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 shadow-sm">
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <span class="font-bold text-xl text-[#A0522D]">Supertails</span>
+                    <span class="ml-2 text-xl font-light text-gray-600">| Personalization Framework</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#framework" class="nav-link px-3 py-2 text-sm font-medium text-gray-700">Framework</a>
+                        <a href="#case-study" class="nav-link px-3 py-2 text-sm font-medium text-gray-700">Case Study</a>
+                        <a href="#channels" class="nav-link px-3 py-2 text-sm font-medium text-gray-700">Channels</a>
+                        <a href="#roadmap" class="nav-link px-3 py-2 text-sm font-medium text-gray-700">Roadmap</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <section id="intro" class="text-center mb-20">
+            <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-800">A Strategic Framework for Hyper-Personalized Customer Engagement</h1>
+            <p class="mt-4 max-w-3xl mx-auto text-lg text-gray-600">An interactive exploration of the blended-score methodology designed to foster growth by combining data-driven insights with strategic business imperatives.</p>
+        </section>
+
+        <section id="framework" class="mb-20 scroll-mt-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800">The Blended Score Engine</h2>
+                <p class="mt-2 max-w-2xl mx-auto text-md text-gray-600">The core of the personalization strategy is the Blended Score, which synthesizes customer data with business goals. This ensures every interaction is both relevant to the user and valuable to the business. Interact with the sliders below to see how the score and priority tier change in real-time.</p>
+            </div>
+            <div class="card p-8 max-w-4xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <div class="mb-6">
+                            <label for="dataRelevance" class="block text-sm font-medium text-gray-700 mb-2">Data-Driven Relevance Score (<span id="dataRelevanceValue">0.5</span>)</label>
+                            <input id="dataRelevance" type="range" min="0" max="1" value="0.5" step="0.01" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                            <p class="text-xs text-gray-500 mt-1">How likely the customer is to engage, based on their profile (UCPP).</p>
+                        </div>
+                        <div>
+                            <label for="businessPriority" class="block text-sm font-medium text-gray-700 mb-2">Business Priority Score (<span id="businessPriorityValue">0.5</span>)</label>
+                            <input id="businessPriority" type="range" min="0" max="1" value="0.5" step="0.01" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                            <p class="text-xs text-gray-500 mt-1">Strategic importance based on revenue, margin, or inventory goals.</p>
+                        </div>
+                    </div>
+                    <div class="text-center bg-gray-50 p-6 rounded-lg">
+                        <h3 class="text-lg font-semibold text-gray-800">Calculated Priority</h3>
+                        <div class="my-4">
+                            <p class="text-sm text-gray-500">Blended Score</p>
+                            <p id="blendedScore" class="text-5xl font-bold text-[#A0522D]">0.50</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500">Resulting Tier</p>
+                            <div id="priorityTier" class="mt-2 priority-tag priority-second">Second Best Priority</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-8 pt-4 border-t border-gray-200 text-center">
+                    <p class="text-sm text-gray-600 font-mono">Blended Score = (Data Score × 0.5) + (Business Score × 0.5)</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="case-study" class="mb-20 scroll-mt-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800">Customer Targeting in Action: A Case Study</h2>
+                <p class="mt-2 max-w-2xl mx-auto text-md text-gray-600">This section demonstrates how the Blended Score is applied to a real customer profile, "Anjali," to determine targeting priorities across various products and services. The chart visualizes the final blended scores, making it easy to see which opportunities are prioritized.</p>
+            </div>
+            <div class="card p-6 md:p-8">
+                <div class="flex flex-col md:flex-row items-start md:items-center gap-6 mb-8 p-4 bg-amber-50 rounded-lg">
+                    <div class="text-4xl">🐾</div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-800">Profile: Anjali</h3>
+                        <p class="text-gray-600">An experienced pet owner of a seven-year-old feline. Consistently purchases premium, grain-free cat food and occasionally buys cat toys.</p>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="caseStudyChart"></canvas>
+                </div>
+                <div class="mt-8 overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category/Brand</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Score</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Business Score</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Blended Score</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority Tier</th>
+                            </tr>
+                        </thead>
+                        <tbody id="caseStudyTable" class="bg-white divide-y divide-gray-200">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        
+        <section id="channels" class="mb-20 scroll-mt-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800">Application Across Channels</h2>
+                <p class="mt-2 max-w-2xl mx-auto text-md text-gray-600">The blended priorities directly inform the user experience on every channel. This ensures a consistent, personalized, and strategically aligned message whether the customer is browsing the app or receiving a notification.</p>
+            </div>
+            <div>
+                <div class="mb-4 border-b border-gray-200">
+                    <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                        <button id="tab-on-platform" class="tab-btn whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-[#A0522D] text-[#A0522D]">On-Platform</button>
+                        <button id="tab-off-platform" class="tab-btn whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">Off-Platform</button>
+                    </nav>
+                </div>
+                <div id="content-on-platform" class="tab-content">
+                    <div class="card p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800">Personalized Merchandising</h3>
+                            <p class="mt-2 text-gray-600">For Anjali, **Top Priority** items like the new "Senior Cat Food" and "Interactive Cat Toys" are given prominent placement on her homepage and in search results. This guides her discovery towards products that are both highly relevant to her pet's needs and aligned with business goals.</p>
+                        </div>
+                        <div class="bg-gray-100 p-4 rounded-lg">
+                            <div class="w-full bg-white rounded-md shadow-lg overflow-hidden">
+                                <div class="p-4 border-b">
+                                    <h4 class="font-bold">Welcome back, Anjali!</h4>
+                                </div>
+                                <div class="p-4 bg-green-50 border-b">
+                                    <p class="text-sm font-semibold text-green-800">Top Priority for Mittens:</p>
+                                    <p class="font-bold text-lg">Veterinarian-Recommended Senior Cat Food</p>
+                                    <button class="mt-2 text-sm bg-[#8FBC8F] text-white py-1 px-3 rounded-full">Learn More</button>
+                                </div>
+                                <div class="p-4">
+                                    <p class="text-sm font-semibold text-yellow-800">You might also like:</p>
+                                    <p class="font-bold">Premium Grain-Free Food (Usual Brand)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="content-off-platform" class="tab-content hidden">
+                    <div class="card p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800">Targeted Communications</h3>
+                            <p class="mt-2 text-gray-600">Off-platform messages are crafted based on **Top Priorities**. For a customer whose pet's vaccination is due, a push notification becomes a high-priority action if healthcare is a strategic focus. Similarly, a WhatsApp message can cross-sell a high-margin product that is relevant to a recent purchase.</p>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="bg-gray-800 text-white p-4 rounded-xl max-w-sm mx-auto shadow-lg">
+                                <p class="font-bold text-sm">Supertails</p>
+                                <p>It's time for Mittens' vaccination! Schedule an at-home visit today and get 15% off.</p>
+                            </div>
+                             <div class="bg-green-50 p-3 rounded-xl max-w-sm mx-auto shadow-lg flex items-start space-x-2">
+                                <span class="text-xl">💬</span>
+                                <p class="text-sm bg-white p-2 rounded-lg">Since you bought a new collar, check out this matching leash for Mittens!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="roadmap" class="scroll-mt-20">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-gray-800">Implementation Roadmap</h2>
+                <p class="mt-2 max-w-2xl mx-auto text-md text-gray-600">A phased approach ensures a strong foundation is built before scaling to more complex personalization, maximizing the chances of success while managing resources effectively.</p>
+            </div>
+            <div class="relative">
+                <div class="hidden md:block absolute top-1/2 left-0 w-full h-0.5 bg-gray-300 -translate-y-1/2"></div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                    <div class="card p-6 relative">
+                        <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-[#D2B48C] text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">1</div>
+                        <h3 class="mt-4 text-lg font-semibold">Phase 1 (0-6 Months)</h3>
+                        <p class="mt-2 text-sm text-gray-600">Data Foundation & Core Personalization. Implement CDP, establish a Personalization Council, and deploy initial recommendation engines.</p>
+                    </div>
+                    <div class="card p-6 relative">
+                        <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-[#D2B48C] text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">2</div>
+                        <h3 class="mt-4 text-lg font-semibold">Phase 2 (6-12 Months)</h3>
+                        <p class="mt-2 text-sm text-gray-600">Advanced Personalization. Enhance real-time behavioral targeting and launch personalized WhatsApp campaigns for healthcare.</p>
+                    </div>
+                    <div class="card p-6 relative">
+                        <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-[#D2B48C] text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">3</div>
+                        <h3 class="mt-4 text-lg font-semibold">Phase 3 (12+ Months)</h3>
+                        <p class="mt-2 text-sm text-gray-600">Hyper-Personalization & LTV Maximization. Explore AI content generation and introduce personalized product bundles.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer class="bg-white mt-20 border-t">
+        <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-500">
+            <p>&copy; 2025 Supertails | Interactive Personalization Framework</p>
+        </div>
+    </footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const dataRelevanceSlider = document.getElementById('dataRelevance');
+    const businessPrioritySlider = document.getElementById('businessPriority');
+    const dataRelevanceValue = document.getElementById('dataRelevanceValue');
+    const businessPriorityValue = document.getElementById('businessPriorityValue');
+    const blendedScoreEl = document.getElementById('blendedScore');
+    const priorityTierEl = document.getElementById('priorityTier');
+
+    function calculateBlendedScore() {
+        const dataScore = parseFloat(dataRelevanceSlider.value);
+        const businessScore = parseFloat(businessPrioritySlider.value);
+        
+        dataRelevanceValue.textContent = dataScore.toFixed(2);
+        businessPriorityValue.textContent = businessScore.toFixed(2);
+        
+        const blendedScore = (dataScore * 0.5) + (businessScore * 0.5);
+        blendedScoreEl.textContent = blendedScore.toFixed(2);
+
+        priorityTierEl.classList.remove('priority-top', 'priority-second', 'priority-last');
+        if (blendedScore >= 0.65) {
+            priorityTierEl.textContent = 'Top Priority';
+            priorityTierEl.classList.add('priority-top');
+        } else if (blendedScore >= 0.48) {
+            priorityTierEl.textContent = 'Second Best Priority';
+            priorityTierEl.classList.add('priority-second');
+        } else {
+            priorityTierEl.textContent = 'Last Priority';
+            priorityTierEl.classList.add('priority-last');
+        }
+    }
+
+    dataRelevanceSlider.addEventListener('input', calculateBlendedScore);
+    businessPrioritySlider.addEventListener('input', calculateBlendedScore);
+    
+    calculateBlendedScore();
+
+    const caseStudyData = [
+        { category: 'Senior Cat Food (New Brand)', dataScore: 0.8, businessScore: 0.9 },
+        { category: 'Interactive Cat Toys', dataScore: 0.6, businessScore: 0.7 },
+        { category: 'Premium Grain-Free Cat Food (Usual)', dataScore: 0.9, businessScore: 0.4 },
+        { category: 'Feline Grooming Services', dataScore: 0.4, businessScore: 0.6 },
+        { category: 'Budget-Tier Dog Food', dataScore: 0.1, businessScore: 0.8 },
+    ];
+
+    const processedData = caseStudyData.map(item => {
+        const blendedScore = (item.dataScore * 0.5) + (item.businessScore * 0.5);
+        let tier;
+        let color;
+        if (blendedScore >= 0.65) {
+            tier = 'Top Priority';
+            color = '#8FBC8F';
+        } else if (blendedScore >= 0.48) {
+            tier = 'Second Best Priority';
+            color = '#F0E68C';
+        } else {
+            tier = 'Last Priority';
+            color = '#E9967A';
+        }
+        return { ...item, blendedScore, tier, color };
+    }).sort((a, b) => b.blendedScore - a.blendedScore);
+
+    const tableBody = document.getElementById('caseStudyTable');
+    processedData.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${item.category}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.dataScore.toFixed(2)}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${item.businessScore.toFixed(2)}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-gray-900">${item.blendedScore.toFixed(2)}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><span class="priority-tag" style="background-color:${item.color}; color:${item.tier === 'Second Best Priority' ? '#36454F' : '#FFFFFF'}">${item.tier}</span></td>
+        `;
+        tableBody.appendChild(row);
+    });
+
+    const ctx = document.getElementById('caseStudyChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: processedData.map(d => d.category),
+            datasets: [{
+                label: 'Blended Score',
+                data: processedData.map(d => d.blendedScore),
+                backgroundColor: processedData.map(d => d.color),
+                borderColor: processedData.map(d => d.color),
+                borderWidth: 1
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const item = processedData[context.dataIndex];
+                            return [
+                                `Blended Score: ${item.blendedScore.toFixed(2)}`,
+                                `Tier: ${item.tier}`,
+                                `(Data: ${item.dataScore}, Business: ${item.businessScore})`
+                            ];
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Blended Score'
+                    }
+                },
+                y: {
+                    ticks: {
+                       autoSkip: false,
+                       callback: function(value, index, values) {
+                            const label = this.getLabelForValue(value);
+                            if (label.length > 30) {
+                                return label.substring(0, 30) + '...';
+                            }
+                            return label;
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    const tabs = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => {
+                t.classList.remove('border-[#A0522D]', 'text-[#A0522D]');
+                t.classList.add('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+            });
+            tab.classList.add('border-[#A0522D]', 'text-[#A0522D]');
+            tab.classList.remove('border-transparent', 'text-gray-500', 'hover:text-gray-700', 'hover:border-gray-300');
+            
+            const targetId = tab.id.replace('tab-', 'content-');
+            tabContents.forEach(content => {
+                if (content.id === targetId) {
+                    content.classList.remove('hidden');
+                } else {
+                    content.classList.add('hidden');
+                }
+            });
+        });
+    });
+    
+    const navLinks = document.querySelectorAll('.nav-link');
+    const sections = document.querySelectorAll('section[id]');
+
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            if (pageYOffset >= sectionTop - 80) {
+                current = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href').includes(current)) {
+                link.classList.add('active');
+            }
+        });
+    });
+});
+</script>
+</body>
+</html>
